@@ -99,7 +99,7 @@ Where a skill wants independent reviewers or competing candidates, it asks for *
 
 Three subagents ship in [`agents/`](./agents), which only Claude Code loads. The Agent Plugins standard leaves agents out of v1 on purpose.
 
-- [`review-angle-low`](./agents/review-angle-low.md), [`review-angle-med`](./agents/review-angle-med.md), and [`review-angle-high`](./agents/review-angle-high.md) are the passes [`/review`](./skills/review/SKILL.md) spawns. One per depth tier, because Claude Code sets reasoning effort in an agent definition rather than per spawn.
+- [`review-angle-low`](./claude-agents/review-angle-low.md), [`review-angle-med`](./claude-agents/review-angle-med.md), and [`review-angle-high`](./claude-agents/review-angle-high.md) are the passes [`/review`](./skills/review/SKILL.md) spawns. One per depth tier, because Claude Code sets reasoning effort in an agent definition rather than per spawn. Antigravity loads the matching definitions from [agents/](./agents/) with its native tool names.
 
 On a harness with no agents directory, nothing breaks. `/review` runs its passes on whatever the harness gives it and says so in the report.
 

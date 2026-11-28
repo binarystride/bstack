@@ -2,7 +2,7 @@
 name: review
 description: Run a quick, deep, or ultra fresh-context review of a concrete code change, diff, commit, branch, or pull request. Use when the user explicitly asks to review code, find bugs in a change, review a PR, or asks for a self-review before pushing. Do not use merely to implement or fix code, push or ship changes, open or update a PR, or answer feature-status questions, production-readiness checks, release-note verification, code explanations, or general questions such as "is this implemented correctly?" unless the user specifically asks for a code review.
 metadata:
-  version: '2.8.1'
+  version: '2.8.2'
 ---
 
 # Review
@@ -124,6 +124,9 @@ How you apply it depends on what the harness lets you set when you spawn a pass.
   whatever prefix your plugin gives them, such as `bstack:review-angle-high`. They ship
   beside this skill and carry both the model and the effort. Do not pass a model as well;
   the definition already has it.
+- **Antigravity**: invoke the bundled `review-angle-low`, `review-angle-med`, or
+  `review-angle-high` for the requested tier. These agents inherit the session model.
+  Report that Antigravity does not set a separate reasoning effort in the agent definition.
 - **Neither** — run the passes on whatever the harness gives you and say so in the report.
 
 Never write the effort into the pass prompt as English. Either the harness set it or it did
@@ -189,7 +192,7 @@ Record `git rev-parse --short HEAD`. A later re-review reads it back.
 
 ## Step 2: find candidates (Deep and Ultra only)
 
-Run the angles below, each as its own pass with its own context. Every angle returns **up
+Read [the angle briefs](references/angles.md) and give each selected angle its own pass and context. Every angle returns **up
 to 6 candidates**, and each candidate has: file, line, a one-line summary, and a
 **failure scenario** giving concrete inputs or state leading to a concrete wrong outcome.
 An angle also returns the list of files it actually examined.
@@ -385,70 +388,6 @@ at the end of every round.
 **Finish with an outcome per finding:** the round it came from, and whether it ended
 `fixed`, `skipped`, `not valid`, or `still open`. Name anything you never attempted. A
 loop that stops quietly reads as a loop that finished, and those are not the same thing.
-
----
-
-# The angles
-
-Each of these is a separate pass. Give it the diff, the standing instruction from step 2,
-and its own text below.
-
-**A. Line by line.** Read every hunk. Then read the whole enclosing function for each
-hunk: a bug in an unchanged line of a changed function is in scope, because the change
-re-exposes it or failed to fix it. For each line, ask what input, state, timing or
-platform makes it wrong. Inverted conditions, off-by-one, missing await, zero treated as
-absent, null dereference, the wrong variable from a copy-paste, an error swallowed in a
-catch, an unescaped pattern.
-
-**B. Removed behaviour.** For every line the diff deletes or replaces, name the invariant
-or behaviour it enforced, then find where the new code re-establishes it. If you cannot
-find it, that is a candidate: a dropped guard, a removed error path, a narrowed
-validation, an early return that used to protect a case, a deleted test that covered
-something real.
-
-**C. Blast radius.** For each changed function or type, find its callers and check whether
-the change breaks them: a new precondition, a changed return shape, a new thrown error, a
-new ordering or timing dependency. Check its callees too, in case another change in this
-same diff makes the call unsafe. Search for stale imports and call sites left behind by a
-rename.
-
-**D. Consumers and surfaces.** Follow the changed data outward to everywhere it is
-rendered, sent, stored or reported: screens, emails, documents, API responses, logs,
-analytics. Ask two questions. Does every surface get the change, or only the one that was
-being worked on? And does any surface now state something the underlying data does not
-support, such as showing a definite value where the data is unknown or absent?
-
-**E. Reuse.** Find new code that re-implements something the codebase already has. Search
-shared and utility modules and the files next to the change. Name the existing thing to
-call instead.
-
-**F. Simplification.** Find complexity the diff adds: state that can be derived,
-copy-paste with small variations, dead code left behind, nesting that flattens. Name the
-simpler form that does the same job.
-
-**G. Efficiency.** Find wasted work the diff introduces: repeated I/O or recomputation,
-independent operations run in sequence, work added to a startup or hot path, long-lived
-objects capturing a whole scope. Name the cheaper alternative.
-
-**H. Altitude.** Check that each change sits at the right depth. A special case layered on
-top of shared machinery usually means the fix covers only the path that was being worked
-on. For each one, find the sibling path the special case misses: the other caller, the
-other supplier, the other surface that goes through the same machinery. That missed path
-is the failure scenario; a special case with no missed path is not a candidate. Prefer
-generalising the mechanism to adding another special case.
-
-**I. Conventions.** Find the documents that govern the changed files: the repository's
-agent or contributor instructions at the root, any equivalent file in a directory above a
-changed file, and editor or agent rule files if the project uses them. A directory's rules
-apply only to files at or below it. Read the ones that exist, then find clear violations.
-
-Only report a violation when you can quote the exact rule and the exact line that breaks
-it. No style preferences and no inferences about intent. Name the document and quote the
-rule so the report can cite it. If nothing governs these files, return nothing.
-
-**J. Tests.** For each behaviour the diff changes, check there is a test that would fail
-without the change. Flag tests that assert what the type system already guarantees, model
-states the types forbid, or assert incidental detail that will break on any refactor.
 
 ---
 

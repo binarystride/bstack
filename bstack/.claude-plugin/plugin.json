@@ -1,7 +1,7 @@
 {
   "name": "bstack",
   "displayName": "bstack",
-  "version": "2.10.0",
+  "version": "2.10.1",
   "description": "Rigorous agent workflows for coding agents. Fewer lines of code, at higher quality, with the evidence attached. Portable across agent harnesses.",
   "license": "MIT",
   "keywords": [
@@ -17,5 +17,10 @@
     "name": "Binary Stride"
   },
   "homepage": "https://github.com/binarystride/bstack/tree/main/bstack",
-  "repository": "https://github.com/binarystride/bstack"
+  "repository": "https://github.com/binarystride/bstack",
+  "agents": [
+    "./claude-agents/review-angle-high.md",
+    "./claude-agents/review-angle-low.md",
+    "./claude-agents/review-angle-med.md"
+  ]
 }

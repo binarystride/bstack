@@ -26,6 +26,8 @@ codex plugin add bstack@bstack
 
 **Cursor** reads either manifest. Add this repo as a marketplace and install `bstack`.
 
+**Antigravity.** Install or update the shared plugin with `agy plugin install https://github.com/binarystride/bstack/tree/main/bstack`.
+
 **GitHub Copilot, VS Code, Kiro, ChatGPT** read the [Agent Plugins](https://agent-plugins.org/) standard. Point your client at this repo and install the plugin from the `bstack/` directory.
 
 ## Team install
@@ -58,8 +60,9 @@ bstack/
   plugin.json                     Agent Plugins manifest
   .claude-plugin/plugin.json      Claude Code manifest
   .cursor-plugin/plugin.json      Cursor manifest
-  skills/                         the skills, shared by all three
-  agents/                         review subagents (Claude Code only)
+  skills/                         the shared skills
+  agents/                         Antigravity review subagents
+  claude-agents/                  Claude Code review subagents
   docs/guide/                     the walkthrough
 ```
 

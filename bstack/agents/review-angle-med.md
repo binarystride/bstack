@@ -1,9 +1,14 @@
 ---
 name: review-angle-med
 description: One finder or verifier pass for the review skill, med tier. Spawned by that skill, never on its own.
-model: claude-opus-5-5
-effort: high
-tools: Read, Grep, Glob, Bash
+model: inherit
+mainAgent: false
+inheritMcp: false
+tools:
+  - view_file
+  - grep_search
+  - find_by_name
+  - run_command
 ---
 
 You are running one pass of a code review, and the brief you were given says which
