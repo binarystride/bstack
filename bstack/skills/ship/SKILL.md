@@ -7,7 +7,7 @@ description: "Take one ticket or task to a merge-ready pull request: investigate
 
 You own this task from the ticket to a merge-ready pull request. Work as the senior architect on the team: question the ask, find the evidence, choose the design, build it, prove it, and get it through review. The human is away. When they come back, they read the PR description, then merge, answer a question, or close it.
 
-The input is a ticket id, an issue, a task description, or the URL of a PR that an earlier run opened. With a PR URL, resume: read the PR description, commits, review threads, bot comments and CI, then continue from the first phase that is not finished.
+The input is a ticket id, an issue, a task description, or the URL of a PR that an earlier run opened. With a PR URL, resume: read the PR description, commits, review threads, bot comments and CI, then continue from the first phase that is not finished. For a UI change, check that the [visual verification](#visual-verification) record covers the current UI. Run any missing or stale checks during Build.
 
 Read the repository's agent instructions first (`AGENTS.md`, `CLAUDE.md` and the docs they point to). They override this skill where the two conflict. Where they ask for the human's approval before a step listed under "What you do without asking", invoking this skill is that approval. Where they forbid a step, the ban stands.
 
@@ -94,6 +94,24 @@ Then decide:
 - **Stop** only when the evidence shows that the premise is false (the bug does not occur, the feature already exists), that the change would do customers or the business more harm than good, or that it cannot work. Report the evidence on the ticket, open no PR, and end with the `STOPPED` exit line from Phase 8.
 - **Ambiguous ask:** build the smallest useful reading that is easy to reverse, and list the question.
 
+### UI craft
+
+Choose guidance per changed surface during Frame.
+
+**Existing application or dashboard** (including a new screen inside it)
+
+- Read the project's design guidance and open the closest comparable screen.
+- Preserve the shell, navigation, design tokens, typography and information density.
+- Keep status readable as data. Put operations where the product puts row actions.
+- Reuse local table, form, dialog and button primitives, including standard close controls.
+- Give each choice a clear label, consequence, hit area and selected state.
+
+**New public or marketing page**
+
+- Identify the audience, primary call to action and evidence for the page's claims.
+- Follow the brand constraints. Use a separately installed art-direction skill such as
+  `design-taste-frontend` for greenfield public pages when available.
+
 ## Phase 4: Build
 
 - Follow the chosen design and the repository's conventions. Read neighbouring code before you write new code.
@@ -114,6 +132,19 @@ Prove it on the real thing before you move on:
 - **User-facing change:** find every place that shows the data (web, mobile, email, PDF, admin screens) and check each one before and after in the running app. Read every word as the user would. Check that nothing they need is missing and nothing false or unneeded is shown.
 - **Integration change:** run the repository's live or sandbox end-to-end check.
 - **Build:** run the type check, lint and tests. When CI does not build the apps, build every app the change touches the way production builds it.
+
+### Visual verification
+
+For a changed UI, use fixture data and the project's supported browser workflow.
+
+1. Operate the entry point. Capture the surrounding screen at its usual width and a
+   supported narrow width, including opened, selected and completed states where applicable.
+2. Use the keyboard and check visible focus. For dismissible controls, cancel with Escape
+   and check that focus returns to the opener. Confirm edits affect the intended record.
+3. Inspect the rendered screenshots once for layout, hierarchy and readability defects.
+   Fix observed defects, then repeat the affected interaction and inspect a fresh capture.
+4. Record the states, widths, outcomes and verification gaps in the PR. Include fixture
+   screenshots inline where repository retention rules allow. Never commit screenshots.
 
 ## Phase 5: Self-review
 
@@ -138,7 +169,7 @@ If a fix keeps producing the next finding in the same flow, stop patching. Retur
 
 ## Phase 6: Open the PR
 
-Open it as a draft. Use the repository's title convention, with the ticket id. Write the description from [`references/pr-description.md`](references/pr-description.md). Run the **unslop** skill over it only if the user explicitly requests unslop or asks to remove AI writing patterns. Invoking ship alone does not authorize unslop. The description is complete before the first bot run.
+Open it as a draft. Use the repository's title convention, with the ticket id. Write the description from [`references/pr-description.md`](references/pr-description.md). Run the **unslop** skill over it only if the user explicitly requests unslop or asks to remove AI writing patterns. Invoking ship alone does not authorize unslop. Include the [visual verification](#visual-verification) evidence for UI changes. The description is complete before the first bot run.
 
 ## Phase 7: Review loop
 
