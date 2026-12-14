@@ -8,7 +8,17 @@ Use these sections, in this order. Leave out a section that would be empty, exce
 2. **Summary.** Two or three sentences a reader can stop after: what was wrong or missing, what this PR does about it, and whether anyone sees different behaviour.
 3. **Why.** The background for a reader who has not seen the ticket. What the affected part does and who relies on it. What goes wrong or is missing, and what that costs or risks. Who found it: the ticket, an audit, an alert or this run.
 4. **What changes.** What is different after merge, and for whom. Describe it where it shows: what a user sees in the UI, a rule the system now applies, a contract or stored data that changes, a job that runs differently, or how the code is organised. Then say where it applies and what stays the same. Label each mechanism the change relies on as existing, added or removed. Write the intent in words. Show code only when a reviewer must see its exact shape to judge the change, such as a schema, an API contract or a config value.
-5. **Screenshots.** For a PR that creates or changes UI, add `## Screenshots` immediately after `## What changes`. Omit it for non-UI PRs. Name the synthetic fixture, viewport widths and theme. For each condition, quote the exact new or modified English strings and show the matching inline captures side by side. Keep the main states visible and group secondary states or dark-mode tables in labelled `<details>` blocks when there are many variants.
+5. **Screenshots.** For a PR that creates or changes UI, add `## Screenshots` immediately after `## What changes`. Omit it for non-UI PRs. Name the synthetic fixture, viewport widths and theme. Quote the exact new or modified English strings for each condition. Choose the table per surface, using both for a mixed PR.
+
+   **Existing surface or UI fix.** Use the same fixture, width and theme on base and head. Keep the primary desktop row visible. For layout or responsive changes, also show the affected mobile row. Lead with the affected viewport or theme for a mobile-only or dark-mode fix. Group secondary rows in labelled `<details>` blocks with the same columns.
+
+   | Condition and viewport | Before | After |
+   | --- | --- | --- |
+   | Empty results, “No matches”, 390 px, light | ![Base clips “No matches”](./empty-mobile-before.png) | ![Head shows “No matches” in full](./empty-mobile-after.png) |
+
+   If the base renders an error, show it in Before. If it cannot be captured, put the reason in that cell and record the verification gap in Evidence.
+
+   **Brand-new surface.** Say why there is no Before capture, then show the PR head at both widths. Keep primary states visible and group secondary variants in labelled `<details>` blocks.
 
    | Condition and English copy | Desktop | Mobile |
    | --- | --- | --- |

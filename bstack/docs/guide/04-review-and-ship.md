@@ -15,7 +15,7 @@ Now the agent has three checks it can run, not a mood to satisfy. When the reply
 Match the check to the change:
 
 - A CLI change runs the real command.
-- A UI change walks the changed flow in the running app.
+- A UI change walks the changed flow in the running app. For an existing screen, Ship puts matching base and head screenshots side by side in the PR. For a brand-new screen, it shows desktop and mobile captures and explains why there is no baseline.
 - A parser or migration replays a saved input.
 - A perf change compares before and after profiles.
 - A storage change reads back the written value.

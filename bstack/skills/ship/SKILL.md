@@ -129,7 +129,7 @@ Keep this pass within the task and in a separate commit when it changes code. Do
 Prove it on the real thing before you move on:
 
 - **Logic or data change:** replay a meaningful window of production records (for example 30 days) through the old and the new logic, read-only, and report every difference.
-- **User-facing change:** find every place that shows the data (web, mobile, email, PDF, admin screens) and check each one before and after in the running app. Read every word as the user would. Check that nothing they need is missing and nothing false or unneeded is shown.
+- **User-facing change:** find every place that shows the data (web, mobile, email, PDF, admin screens) and check each one in the running app. Compare existing surfaces with the base branch. Read every word as the user would. Check that nothing they need is missing and nothing false or unneeded is shown.
 - **Integration change:** run the repository's live or sandbox end-to-end check.
 - **Build:** run the type check, lint and tests. When CI does not build the apps, build every app the change touches the way production builds it.
 
@@ -138,6 +138,8 @@ Prove it on the real thing before you move on:
 When the PR creates or changes UI, use the project's supported browser workflow and synthetic fixtures. List every changed rendering condition and every new or modified English string variant. Include applicable empty, partial, full, warning, error and success states. Use still screenshots by default: they cost far fewer tokens than video and reviewers can scan them side by side. Add a short clip only when the change concerns motion, animation or a timed transition that stills cannot convey.
 
 1. Operate the entry point and capture each listed condition and string in context at desktop and supported narrow/mobile widths. Capture both light and dark appearances when the app supports dark mode. Include opened, selected and completed states where applicable. One capture can show several strings.
+   - **Existing surface, including a UI bug fix:** repeat the same interaction on the base branch (Before) and PR head (After) with the same synthetic fixture, viewport width and theme. Capture what each revision actually shows, including a visible base error or the screen before a new state was added. If the base cannot produce a capture, explain why in its Before cell and keep the comparison incomplete.
+   - **Brand-new surface:** capture the PR head and say why the base has no corresponding surface. In a mixed PR, apply the rule to each surface.
 2. Use the keyboard and check visible focus. For dismissible controls, cancel with Escape
    and check that focus returns to the opener. Confirm edits affect the intended record.
 3. Inspect the rendered screenshots once for layout, hierarchy and readability defects.
@@ -169,7 +171,7 @@ If a fix keeps producing the next finding in the same flow, stop patching. Retur
 
 Open it as a draft. Use the repository's title convention, with the ticket id. Write the description from [`references/pr-description.md`](references/pr-description.md). Run the **unslop** skill over it only if the user explicitly requests unslop or asks to remove AI writing patterns. Invoking ship alone does not authorize unslop.
 
-For a UI PR, publish the [visual verification](#visual-verification) captures in the description before the first bot run. Use the same attachment method when updating the PR:
+For a UI PR, publish the [visual verification](#visual-verification) captures under `## Screenshots` before the first bot run. Pair Before and After for existing surfaces and Desktop and Mobile for brand-new ones, using the [PR description tables](references/pr-description.md). Use the same attachment method when updating the PR:
 
 - On GitHub.com or GitHub Enterprise Cloud, prefer native attachments with `gh` 2.99.0 or later. Put the body file beside the images, reference each one where it belongs (e.g. `![Empty results on mobile](./empty-mobile.png)`), and pass `--body-file` and a matching `--attach <file>` per image to `gh pr create` or `gh pr edit`. Run from the files' directory or pass the corresponding paths. The CLI rewrites the references inline. [GitHub CLI release notes](https://github.com/cli/cli/releases/tag/v2.99.0)
 - Only when the CLI is older or the host lacks CLI attachments, use the repository's image-hosting convention with the PR's access controls. For example, a repository may keep fixtures on a separate orphan `pr-assets/<slug>` branch and embed `https://github.com/<owner>/<repo>/blob/<asset-commit>/<file>?raw=true`. Follow its retention rules. If no permitted method exists, record the blocker under "Needs your decision".
@@ -210,7 +212,7 @@ Check the record, not your memory:
 - Every review thread is resolved, except human threads you disagreed with, which are listed under "Needs your decision", and P2/P3 threads explicitly deferred under `--fast`, which are recorded as nonblocking. Repository-required thread resolution or approval still applies.
 - The last bot verdict covers the head commit's changes, or the loop ended by one of its other rules. A merge from the base branch that needed no conflict resolution in this PR's files does not need a new run.
 - The finish condition passes, and the PR description shows the results.
-- The PR description matches the head commit. For UI PRs, check the published `## Screenshots` against the final diff: every changed condition and English string variant is visible at the required widths and appearances, including after the last fix or bot edit. Repair missing, stale or broken images before READY.
+- The PR description matches the head commit. For UI PRs, check the published `## Screenshots` against the final diff: each existing surface has matching base/head pairs, and each brand-new surface explains the absent baseline and shows desktop/mobile captures. Verify every changed condition and English string at the required widths and appearances after the last fix or bot edit. Repair missing, stale or broken images before READY.
 
 Then:
 
