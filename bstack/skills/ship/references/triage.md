@@ -16,14 +16,22 @@ A requirement to resolve all threads does not authorize closing a human thread w
 
 Take every new comment and thread, from the bot or a human:
 
-1. **Check it.** Read the code path it names and trace the failure it describes. If it is about a data shape or a state, count how often that occurs in production.
+1. **Check it.** Read the code path it names and trace the failure it describes. Apply [evidence-before-code](../../principles/references/evidence-before-code.md). Check available data and contracts for external inputs and trace code-created states and races directly.
 2. **Label it** in your reply: new in this PR or already on the base branch; severity; how often it occurs; whether it must be fixed before production.
 3. **Act on it.**
    - **Real and caused by this PR.** Fix it. Then look for the same defect in the rest of the function and in sibling paths, and fix every instance.
    - **Real, but already on the base branch.** Reply with that fact and the evidence. File a follow-up ticket if it matters. Fix it here only when the task's goal covers it.
-   - **Not real, or never occurs.** Reply with the disproof: the code path, the count, the document. A zero count disproves only a claim about inputs that already exist. A claim about a state or race that the new code creates needs the code and the upstream contract instead. If the reason is not obvious from the code, add a short comment at that line so the next review does not raise it again.
+   - **Disproved or unsupported.** Decline an invented external input unless explicitly required. Reply with what you checked, distinguishing contrary evidence from missing evidence. A permissive schema alone cannot justify a fallback. Preserve boundary validation and reachable failure handling.
    - **A preference or a question from a human.** Answer it. Make the change when it costs little. Otherwise explain your choice and list it under "Needs your decision".
    - **A product, money or access decision.** Do not decide it. List it under "Needs your decision" with your recommendation.
-4. **Close it.** Reply in the thread. Resolve a bot thread once your reply gives the pushed fix, the disproof, the evidence that the defect predates this PR, the follow-up ticket, or the "Needs your decision" entry. Resolve a human's thread only after you did what they asked; when you disagree, leave it open.
+4. **Close it.** Reply in the thread. Resolve a bot thread once your reply gives the pushed fix, the evidence for declining, the evidence that the defect predates this PR, the follow-up ticket, or the "Needs your decision" entry. Resolve a human's thread only after you did what they asked; when you disagree, leave it open.
 
 Put all fixes from one round into one push, so the checks and the bot run once.
+
+## Step back and rethink the premise
+
+When the same flow keeps failing review, combine the findings with the data, contracts and code paths. What did we get wrong? Starting from scratch with what we know now, how would we solve it?
+
+- Only if the evidence shows the underlying problem is unreal and no explicit requirement or override remains, stop with the evidence and options from the [final Frame check](frame.md#final-frame-check). Leave any existing PR in draft and report `Ship exit: STOPPED`.
+- Otherwise return to Frame once per run across both reviews. Rebuild around a better design or strip out the machinery causing the churn. Verify and review the result. Repeated findings alone never disprove the need.
+- Respect oscillation stops and review budgets. If the same flow fails again after redesign or no permitted pass remains to establish readiness, report the competing designs and unresolved findings with `Ship exit: NEEDS DECISION`.

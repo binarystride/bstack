@@ -2,7 +2,7 @@
 name: review
 description: Run a quick, deep, or ultra fresh-context review of a concrete code change, diff, commit, branch, or pull request. Use when the user explicitly asks to review code, find bugs in a change, review a PR, or asks for a self-review before pushing. Do not use merely to implement or fix code, push or ship changes, open or update a PR, or answer feature-status questions, production-readiness checks, release-note verification, code explanations, or general questions such as "is this implemented correctly?" unless the user specifically asks for a code review.
 metadata:
-  version: '2.8.2'
+  version: '2.9.0'
 ---
 
 # Review
@@ -146,7 +146,7 @@ check is broad, skip it and say so. If a selected quick check fails, report the 
 failure, then stop Quick before starting the code review. Do not claim the diff caused the
 failure unless the evidence shows that it did.
 
-The reviewer follows the governing-documents rule below before judging any behaviour.
+The reviewer applies both the governing-documents and evidence rules below.
 The reviewer must substantiate each candidate in the same pass. Read the relevant code,
 trace a concrete failure scenario, and try to refute the claim. Run a targeted test or other
 small reproduction when that is clearly quick. Report only confirmed defects. Omit refuted
@@ -205,7 +205,16 @@ Give every angle the same standing instruction:
 > silently is the main way reviews miss real bugs. If you cannot name a concrete wrong
 > outcome, that is not a candidate and you drop it.
 
-Every pass, in every mode, also gets the governing-documents rule:
+Give every pass in every mode both rules.
+
+**Evidence.** Apply [evidence-before-code](../principles/references/evidence-before-code.md).
+Ground external triggers in real examples, explicit contracts or requirements. A ticket
+claim, fixture or permissive schema alone cannot establish one. Trace reachable defects,
+regressions, races and partial failures directly from code, even without prior incidents.
+Always check trust boundaries. Flag unnecessary machinery by naming the actual cost
+and a simpler way to preserve required behaviour, including explicit defensive choices.
+
+**Governing documents.**
 
 > Before judging behaviour, find the documents that govern the changed files: behaviour
 > specs, design docs, and contributor rules, wherever the repository keeps them, such as a
@@ -224,11 +233,13 @@ candidate in its own pass at the same tier, given the diff, the relevant files a
 candidate alone.
 Each returns exactly one verdict:
 
-- **REFUTED**, only when you can construct the refutation from the code: the claim
+- **REFUTED**, when code or documentation contradicts the claim, for example it
   misquotes the code, a type or constant or invariant makes it impossible, this change
   already handles it, it has no observable effect, or a governing document explicitly
   sanctions the behaviour. Cite the lines, or the document and its rule.
-- **CONFIRMED** when the failure scenario holds against the code.
+- **UNSUPPORTED** when the scenario relies solely on an external assumption with no evidence.
+  State what evidence is missing. This does not establish impossibility.
+- **CONFIRMED** when the failure scenario holds against the code and the evidence rule.
 - **PLAUSIBLE** otherwise.
 
 Each verifier also returns the finding's **origin**, decided in this order:
@@ -243,13 +254,9 @@ Each verifier also returns the finding's **origin**, decided in this order:
 Origin never changes the verdict or the grade; it tells the reader whether the change
 caused the defect or merely sits next to it.
 
-Keep CONFIRMED and PLAUSIBLE. Drop REFUTED. Do not refute something for being
-speculative or for depending on runtime state, when the state is realistic: races, a rare
-but reachable error path, a cold cache, a missing optional field, zero treated as absent,
-a boundary the code does not exclude, a partial failure, a lost anchor in a pattern.
-
-A verifier that cannot decide returns PLAUSIBLE. Uncertainty is a verdict, not a reason to
-discard.
+Keep CONFIRMED and PLAUSIBLE. Drop REFUTED and UNSUPPORTED before grading.
+Use PLAUSIBLE for genuine uncertainty about an evidenced scenario, including rare
+runtime conditions. A zero count cannot rule out a reachable failure.
 
 ## Step 4: coverage check (Deep and Ultra only)
 
@@ -276,7 +283,7 @@ Two rules that matter more than the list:
 - A rare trigger with a money, data or false-claim outcome is **not** P3. Rarity belongs in
   the failure scenario, not in the grade.
 - Never lower a grade because you are unsure the trigger is reachable. Reachability was
-  the verifier's job, and it either refuted the finding or it did not.
+  checked before grading. Grade the surviving scenario by its consequence.
 
 Before the findings, look at every P0 to P2 finding together. When two or more stem from
 one design choice, open the report with a **Root cause** paragraph: name the choice, list
