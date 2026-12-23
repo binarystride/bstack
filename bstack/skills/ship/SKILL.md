@@ -30,8 +30,8 @@ Record `default` or `fast` in the PR description and review record. On resume, u
 
 ## Rules for the whole run
 
-- **Evidence before code.** Handle only cases you have observed: a production count, a log line, a vendor document, a spec rule, or the ticket. A case you looked for and did not find goes in the PR description under "Not handled", not in the code. A count settles questions about inputs that already exist; for a state, race or failure that the new code itself creates, judge from the code and the upstream contract. Validation at trust boundaries and protection against losing data or money stay regardless. Mark every claim you report as confirmed, inferred or unverified. See [evidence-before-code](../principles/references/evidence-before-code.md).
-- **No over-engineering.** Fix the root cause with the smallest change. Before you invent a mechanism, find the one the codebase already uses for the same job (a retry, a scheduled job, a table, a naming pattern) and reuse it. A rare failure gets a log line, not new machinery. See [laziness-protocol](../principles/references/laziness-protocol.md) and [fix-root-causes](../principles/references/fix-root-causes.md).
+- **Evidence before code.** Apply [evidence-before-code](../principles/references/evidence-before-code.md). Verify bug claims in tickets and briefs. Honour explicit user requirements, including a choice to build for an unobserved case. Keep trust-boundary validation and proven loss protections. Label claims confirmed, inferred or unverified.
+- **No over-engineering.** Fix the root cause with the smallest change. Before you invent a mechanism, find the one the codebase already uses for the same job (a retry, a scheduled job, a table, a naming pattern) and reuse it. Prefer existing failure behaviour when it suffices. See [laziness-protocol](../principles/references/laziness-protocol.md) and [fix-root-causes](../principles/references/fix-root-causes.md).
 - **Prove it on the real thing.** A green build is not proof. See [prove-it-works](../principles/references/prove-it-works.md).
 - **Never weaken a check to pass it.** Do not delete, skip or loosen a test, lint rule or type to get green. If a check is wrong, fix it in its own commit and say why in the PR description.
 - **Stay in scope.** One task, one PR. Fix every instance of the defect the task is about, including sibling code paths and code added to the base branch since you branched. Other defects you find become follow-up tickets.
@@ -75,7 +75,7 @@ Understand before you decide. Keep bulk reading in subagents and bring back find
 
 - Run the **how** skill over the subsystems the task touches.
 - For a bug, diagnose with the **walk-bug** method: pin the symptom, trace the path, prove the cause, measure the reach, date the origin. Skip its pause for approval; invoking this skill is the approval.
-- Measure in production. Count how often each case occurs and show the query. A fixture proves that a code path exists, not that the data occurs.
+- For claims about existing inputs, measure where data is available. Count how often each case occurs and show the query. A fixture proves that a code path exists, not that the data occurs.
 - Read primary sources for anything outside the codebase: the vendor's current docs and SDK, their issue tracker and changelog, community reports of the same problem, and the relevant standards (security, accessibility, protocols, payment rules). Search the web for anything that may have changed since your training.
 - Read the history. Find out why the code is the way it is from commits, PRs and decision records. A rule that looks arbitrary may be deliberate.
 
@@ -88,11 +88,7 @@ Answer the questions in [`references/frame.md`](references/frame.md) in writing:
 
 Write the finish condition: the checks that will prove the work is done (commands, queries, screens). It goes into the PR description, and the Exit phase runs it.
 
-Then decide:
-
-- **Continue** by default.
-- **Stop** only when the evidence shows that the premise is false (the bug does not occur, the feature already exists), that the change would do customers or the business more harm than good, or that it cannot work. Report the evidence on the ticket, open no PR, and end with the `STOPPED` exit line from Phase 8.
-- **Ambiguous ask:** build the smallest useful reading that is easy to reverse, and list the question.
+For ambiguous details of a supported task, choose the smallest reversible default and list the question.
 
 ### UI craft
 
@@ -112,11 +108,19 @@ Choose guidance per changed surface during Frame.
 - Follow the brand constraints. Use a separately installed art-direction skill such as
   `design-taste-frontend` for greenfield public pages when available.
 
+### Step back and challenge the plan
+
+Before coding, apply the [final Frame check](references/frame.md#final-frame-check). A task based solely on a hypothetical bug without an explicit override ends the run here with `Ship exit: STOPPED` and no PR.
+
 ## Phase 4: Build
 
 - Follow the chosen design and the repository's conventions. Read neighbouring code before you write new code.
 - Write only tests that would catch a real regression.
 - Commit in small, ordered commits.
+
+### Step back and audit the whole diff
+
+Before behaviour-preserving Simplify, reconsider scope and architecture. Is this the right layer? Did a small fix grow into extra abstractions, speculative branches or stacked fallbacks? Cut unsupported additions and dead or replaced code after checking callers. Change the design if a simpler one wins. Preserve required behaviour and safeguards. Honour explicit choices. For an unresolved tradeoff, compare lean and defensive options under “Needs your decision” and default to the leanest adequate design. Recheck the result.
 
 ### Simplify before final verification
 
@@ -165,7 +169,7 @@ Record the base, reviewed commit, scope, mode, tier and findings after each pass
 
 Brief every review with the ticket and a plain statement of what the change does. Never include the PR description, your reasoning, the decisions you made, or what you already checked. Fix commits get reviewed too.
 
-If a fix keeps producing the next finding in the same flow, stop patching. Return to Phase 3 and look for code to delete or a better design, per Phase E of [architect](../architect/SKILL.md). Do this at most once per run. If the same flow fails again, finish the review loop and exit with NEEDS DECISION, describing the design problem.
+When successive passes find defects in the same flow, [rethink the premise](references/triage.md#step-back-and-rethink-the-premise) before another patch or a budget exit.
 
 ## Phase 6: Open the PR
 
@@ -188,7 +192,7 @@ Each round:
 1. Trigger the bot. Edit the PR description only before a trigger or after a verdict, never while a run is in progress; some bots rewrite it when they finish.
 2. Wait for the verdict on the current head commit, for no longer than the bot's own job timeout (45 minutes when you cannot find it). Run the wait as a background command where the harness supports it, so it wakes you. A run that ends with no verdict still counts against the budget.
 3. Read the CI checks.
-4. Triage every new comment and thread, from the bot or a human, per [`references/triage.md`](references/triage.md).
+4. [Triage](references/triage.md) every new bot and human thread or comment. If two rounds find defects in the same flow, run the Phase 5 premise rethink before fixing.
 5. Make all of this round's fixes, self-review the fix commits with the Phase 5 mode, tier selection and brief, push once, and update the PR description. If a fix changed rendered UI or copy, repeat visual verification for the affected states and replace their images and captions in `## Screenshots` before the next trigger. Keep valid images for unaffected states and remove obsolete rows.
 6. Trigger another run only if the push changed behaviour. A push that changed only comments, docs, names or formatting does not need one.
 
@@ -200,7 +204,7 @@ The loop ends when any of these conditions holds:
 
 In fast mode, a completed verdict with only P2/P3 ends the loop without another push or bot run solely for those findings.
 
-If two rounds find new defects in the same flow, stop patching and go back to Phase 3, within the once-per-run limit from Phase 5.
+Keep the same redesign limit across both review phases.
 
 ## Phase 8: Exit
 

@@ -51,7 +51,7 @@ The architecture principles decide where state, validation, and compatibility li
 The verification principles define what counts as proof:
 
 - [Prove It Works](../../skills/principles/references/prove-it-works.md) verifies the real artifact, not a proxy.
-- [Evidence Before Code](../../skills/principles/references/evidence-before-code.md) writes code only for cases someone has observed, and labels every claim.
+- [Evidence Before Code](../../skills/principles/references/evidence-before-code.md) separates verified failures from explicit product requirements and defensive choices, and labels every claim.
 - [Fix Root Causes](../../skills/principles/references/fix-root-causes.md) reproduces and traces to the cause before changing code.
 
 The delegation principles keep parallel work sane:

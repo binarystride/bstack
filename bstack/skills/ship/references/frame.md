@@ -10,7 +10,7 @@ Answer each question in writing before you design. Keep the answers short and at
 
 ## Should we build it
 
-- Does the problem exist, and how often? Count it in production.
+- Does the problem exist, and how often? Measure existing cases where possible.
 - Does something already do this, in the codebase or in a service we already pay for?
 - Is there a smaller fix outside code: configuration, data, a document, an operations step?
 - What happens if we do nothing?
@@ -41,7 +41,7 @@ For anything a person sees or does:
 
 - What new input crosses a trust boundary? Who can call this, and with what data?
 - What happens on a retry, a duplicate, a partial failure, or events out of order? See [make-operations-idempotent](../../principles/references/make-operations-idempotent.md).
-- How will we know it broke in production? Name the log line or monitor.
+- How will we know it broke in production? Identify the available evidence.
 - What does the next maintainer need to know that the code does not say?
 
 ## Challenge your answer
@@ -52,4 +52,13 @@ For anything a person sees or does:
 
 ## Finish condition
 
-Write the checks that will prove the work is done: commands, queries, screens. Each one must be able to pass or fail. They go into the PR description before any code, and the Exit phase runs them.
+Write the checks that will prove the work is done: commands, queries, screens. Each one must be able to pass or fail. Draft them before coding, include them in the PR and run them at Exit.
+
+## Final Frame check
+
+Once the plan looks ready, challenge it one last time.
+
+1. What establishes the premise under [evidence-before-code](../../principles/references/evidence-before-code.md)? Point to real data, explicit documentation or a demonstrable defect. A brief repeating a ticket adds no proof.
+2. Is the footprint proportionate? Starting over, could a different layer or mechanism solve the same problem with fewer moving parts? Switch before coding if it wins.
+3. If the whole fix rests on an unsupported or disproved claim and the user has not explicitly requested the behaviour anyway, stop before Build. Show what you checked and offer concrete choices (do nothing, gather evidence or add a minimal safeguard, implement the full fix). Report on the ticket if available. Open no PR and end with `Ship exit: STOPPED`. Drop unsupported side cases without blocking valid work.
+4. Proceed with explicit product requirements or a user's explicit instruction to build despite the evidence gap. Show cheaper alternatives to a heavy design even then. Still stop for work already satisfied, infeasible or more harmful than useful, and explain why.

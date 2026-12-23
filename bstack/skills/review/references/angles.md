@@ -33,7 +33,8 @@ shared and utility modules and the files next to the change. Name the existing t
 call instead.
 
 **F. Simplification.** Find complexity the diff adds: state that can be derived,
-copy-paste with small variations, dead code left behind, nesting that flattens. Name the
+copy-paste with small variations, dead code left behind, nesting that flattens,
+or speculative layers and fallbacks for unsupported cases. Name the
 simpler form that does the same job.
 
 **G. Efficiency.** Find wasted work the diff introduces: repeated I/O or recomputation,

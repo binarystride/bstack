@@ -25,7 +25,7 @@ Use these sections, in this order. Leave out a section that would be empty, exce
    | Empty results: “No matches” | ![Empty results on desktop](./empty-desktop.png) | ![Empty results on mobile](./empty-mobile.png) |
 
 6. **Needs your decision.** For each item: the question, the default this PR implements, and what changes if the human picks otherwise.
-7. **Decisions made.** Each choice, the options rejected, and the evidence. Put decisions that are hard to reverse first.
+7. **Decisions made.** Each choice, the options rejected, and the evidence. Put decisions that are hard to reverse first. Record explicit defensive choices separately from observed facts, the simpler alternative and any redesign prompted by review.
 8. **Evidence.** The finish condition checks and their results first. Then production counts with their queries, log lines, links to docs and issues, replay results, and what you saw at every place that shows changed data. Mark each claim as confirmed, inferred or unverified. Remove personal and payment details from anything you quote.
 9. **For a bug fix.** Which change introduced the bug. Whether it still occurs. Why tests or specs missed it. Which records it affected, including ones still in progress. What corrects itself, and what needs a backfill, a re-send or a manual fix.
 10. **Not handled.** Cases considered and not coded, with how you looked for them. Work outside the scope, with links to the follow-up tickets.
