@@ -16,7 +16,7 @@ Read the repository's agent instructions first (`AGENTS.md`, `CLAUDE.md` and the
 Apply the same rule to self-review, bot and human findings, including outstanding findings on resume. Use the [review severity definitions](../review/SKILL.md) to classify unclear findings and correct labels that contradict the consequence. Never downgrade a finding to pass the gate.
 
 - **P0, P1 and P2 always block.** [Triage](references/triage.md) each one. Fix it or show evidence that the claim does not apply to this change. A ticket or a closed thread alone cannot clear a blocker.
-- **P3 alone never starts another review round.** Batch worthwhile quick P3 fixes with blocking fixes. Otherwise record remaining P3s as non-blocking in the PR review record. For trivial P3 edits to comments, docs, names or formatting that preserve behaviour, check the edit directly and record the commit without repeating the full self-review or triggering the bot.
+- **P3 alone never starts another review round.** Batch worthwhile quick P3 fixes with blocking fixes. Record remaining P3s as non-blocking in the PR review record. For trivial P3 edits to comments, docs, names or formatting that preserve behaviour, check the edit directly and record the commit without repeating the full self-review or triggering the bot.
 - A completed review with no unresolved blockers is clean, even with P3s. Pending or timed-out reviews are never clean. Count only blockers toward repeat-finding and redesign limits.
 
 Explicit instructions to fix a specific P3 and repository requirements for checks, approvals and thread resolution take precedence.
@@ -154,11 +154,11 @@ Choose the tier by what the next review needs to establish:
 - Use `--low` while iterating on implementation or checking fixes. Fix blockers, then review again.
 - Use `--med` when implementation is complete, the relevant checks pass, and no known blockers remain. A clean Med review is required before opening the PR or declaring it ready.
 - Go directly to Med when the change is already ready for that check. Low is not a prerequisite. Do not use iteration count or confidence alone to choose the tier.
-- If Med finds a blocker that needs a fix, fix it and return to Low while iterating. Run Med again once the readiness conditions hold.
+- If a Med finding requires a blocking fix, return to Low while iterating on it. Run Med again once the readiness conditions hold.
 
 Run each review pass separately so Ship can select the next tier. Allow at most three passes per self-review cycle across both tiers. Do not switch to Med merely because the pass budget is nearly exhausted. Keep the review skill's stop conditions for repeated findings and oscillation. If the cycle stops without the required clean review, exit with NEEDS DECISION rather than claiming readiness. When the user explicitly selects another tier, that tier replaces the Med readiness requirement.
 
-Record the base, reviewed commit, scope, mode, tier and findings after each pass. Reuse a clean Med review while its scope is unchanged. After fixes, review the fix commits, affected callers and prior findings; retain the earlier coverage of unchanged code. The final review record must cover the complete PR change, but it does not require reviewing unchanged portions again.
+Record the base, reviewed commit, scope, mode, tier and findings after each pass. Reuse a clean Med review while its scope is unchanged. After behavioural or blocking fixes, review the fix commits, affected callers and prior findings; retain the earlier coverage of unchanged code. The final review record must cover the complete PR change, but it does not require reviewing unchanged portions again.
 
 Brief every review with the ticket and a plain statement of what the change does. Never include the PR description, your reasoning, the decisions you made, or what you already checked. For trivial P3-only edits, use the direct check in the review gate.
 
@@ -186,7 +186,7 @@ Each round:
 2. Wait for the verdict on the current head commit, for no longer than the bot's own job timeout (45 minutes when you cannot find it). Run the wait as a background command where the harness supports it, so it wakes you. A run that ends with no verdict still counts against the budget.
 3. Read the CI checks.
 4. [Triage](references/triage.md) every new bot and human thread or comment. If two rounds find blockers in the same flow, run the Phase 5 premise rethink before fixing.
-5. If fixes are needed, batch them, self-review the fix commits with the Phase 5 mode, tier selection and brief, push once, and update the PR description. If a fix changed rendered UI or copy, repeat visual verification for the affected states and replace their images and captions in `## Screenshots` before the next trigger. Keep valid images for unaffected states and remove obsolete rows.
+5. Check fixes under Phase 5 and push them together. Update the PR description even when no push is needed. If a fix changed rendered UI or copy, repeat visual verification for the affected states and replace their images and captions in `## Screenshots` before the next trigger. Keep valid images for unaffected states and remove obsolete rows.
 6. Never trigger another run solely for P3s. After fixes, trigger another run only if the push changed behaviour. A push that changed only comments, docs, names or formatting does not need one.
 
 The loop ends when any of these conditions holds:
@@ -202,7 +202,7 @@ Check the record, not your memory:
 
 - The branch is up to date with the base branch, with no conflicts.
 - CI is green on the head commit.
-- The Phase 5 review record covers the current change, including a clean Med review (or the user’s selected tier) of later fixes and direct checks for trivial P3-only edits.
+- The Phase 5 review record covers the current change, including later fixes. Require a clean Med review (or the user’s selected tier) except where the review gate permits a direct check.
 - No P0, P1 or P2 remains unresolved. Follow [triage](references/triage.md) for threads. Open human P3 threads alone allow READY unless the repository requires resolution. List other unresolved human disagreements under "Needs your decision". Check required approvals separately.
 - The last bot verdict covers the head commit's changes, or the loop ended by one of its other rules. A merge from the base branch that needed no conflict resolution in this PR's files does not need a new run.
 - The finish condition passes, and the PR description shows the results.
