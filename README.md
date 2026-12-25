@@ -48,7 +48,7 @@ Commit this to your repository's `.claude/settings.json`. Claude Code and VS Cod
 
 After a teammate trusts the folder, Claude Code adds the marketplace and loads bstack without an install step. VS Code offers the plugin on the first chat message. Codex and Cursor users install it once with the commands above.
 
-Keep your team's own rules in the repository: `AGENTS.md` for rules that always apply, and repository skills for procedures. bstack reads them. For example, the conventions pass in `/review` checks the change against your agent instruction files.
+Keep your team's own rules in the repository: `AGENTS.md` for rules that always apply, and repository skills for procedures. bstack reads them. Both `/review` and `/review --quick` follow your root `REVIEW.md` and the `AGENTS.md` files from the root down to each changed file.
 
 ## Layout
 

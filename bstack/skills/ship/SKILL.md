@@ -17,7 +17,7 @@ Read the repository's agent instructions first (`AGENTS.md`, `CLAUDE.md` and the
 /ship --fast add an empty state using the existing component
 ```
 
-Without `--fast`, follow the normal workflow below. `--fast` changes the review acceptance threshold, not the implementation or verification steps. Keep self-review, the repository's review bot, the selected review mode and effort tier, CI, and the finish condition. The flag belongs to Ship; do not pass it to `/review` or the bot.
+Without `--fast`, follow the normal workflow below. `--fast` selects Quick self-review and changes the acceptance threshold. Keep independent verification, the readiness tier, the repository's review bot, CI and the finish condition. The flag belongs to Ship; do not pass it to `/review` or the bot.
 
 In fast mode, apply this policy to findings from self-review, the bot, and human reviewers:
 
@@ -154,7 +154,7 @@ When the PR creates or changes UI, use the project's supported browser workflow 
 
 Apply the active review acceptance threshold from [Fast mode](#fast-mode). In fast mode, a Med review with only deferred P2/P3 findings meets readiness; those findings do not send the run back to Low. Run `/review` as separate reporting passes, not its `--fix` loop, so Ship applies the threshold and controls which findings get fixed.
 
-Choose the review mode separately from the effort tier. Use `--quick` by default. Use `--deep` instead when the change affects money (payments, refunds, prices, orders), authentication or permissions, or stored data shapes, or when it spans several modules. Do not use `--ultra`: the review bot is the second review. An explicit user-selected mode or tier takes precedence.
+Use thorough `/review` for meaningful, multi-file or risky changes, including money, authentication, permissions, stored data shapes and cross-module changes. Use `/review --quick` for small routine changes or whenever `/ship --fast` is active. An explicit user choice of review mode or effort takes precedence. Both modes require independent verification of candidates. An incomplete review cannot satisfy the gate.
 
 Choose the tier by what the next review needs to establish:
 
@@ -193,7 +193,7 @@ Each round:
 2. Wait for the verdict on the current head commit, for no longer than the bot's own job timeout (45 minutes when you cannot find it). Run the wait as a background command where the harness supports it, so it wakes you. A run that ends with no verdict still counts against the budget.
 3. Read the CI checks.
 4. [Triage](references/triage.md) every new bot and human thread or comment. If two rounds find defects in the same flow, run the Phase 5 premise rethink before fixing.
-5. Make all of this round's fixes, self-review the fix commits with the Phase 5 mode, tier selection and brief, push once, and update the PR description. If a fix changed rendered UI or copy, repeat visual verification for the affected states and replace their images and captions in `## Screenshots` before the next trigger. Keep valid images for unaffected states and remove obsolete rows.
+5. Make all of this round's fixes. Reproduce the reported cases and verify the fixes locally before pushing or triggering another CI or bot run. Self-review the fix commits with the Phase 5 mode, tier selection and brief, push once, and update the PR description. If a fix changed rendered UI or copy, repeat visual verification for the affected states and replace their images and captions in `## Screenshots` before the next trigger. Keep valid images for unaffected states and remove obsolete rows.
 6. Trigger another run only if the push changed behaviour. A push that changed only comments, docs, names or formatting does not need one.
 
 The loop ends when any of these conditions holds:
