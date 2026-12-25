@@ -65,14 +65,12 @@ Ship checks the plan before coding. If a bug claim lacks evidence, it stops with
 
 Before final verification and self-review, Ship makes one pass over the task's changed code and affected callers using [Codebase Design](../../skills/principles/references/codebase-design.md) and [Code Simplification](../../skills/principles/references/code-simplification.md). These shared references cover useful module ownership, interface tests, and incremental changes that preserve behavior. Ship applies worthwhile edits and verifies them; leaving code unchanged is a valid result.
 
-## Use a more lenient review threshold with `/ship --fast`
+## What blocks Ship
 
-```text
-/ship --fast add an empty state to the saved searches list using the existing empty-state component. verify the empty and populated states in the running app.
-```
+Under the [review gate](../../skills/ship/SKILL.md#review-gate), P0, P1 and P2 always block. Ship fixes them or shows evidence that they do not apply to the change. It never lowers severity to pass review.
 
-[`/ship --fast`](../../skills/ship/SKILL.md#fast-mode) keeps the full shipping workflow, including self-review, the review bot, CI, and the finish condition. P0 and P1 findings still block. P2 and P3 findings are recorded as deferred, without fixes, extra investigations, follow-up tickets, or another review round solely for those findings. A completed bot verdict with only P2/P3 satisfies the review gate; a pending bot run does not.
+With a P2 and a quick P3, Ship batches both fixes in one push. With only P3s, a completed Med review or bot verdict passes its gate. Ship can check trivial non-behavioural edits directly and records remaining P3s without another review round or follow-up tickets. Pending or timed-out reviews never count as clean.
 
-The PR and final reply name fast mode and disclose deferred findings. Repository-required checks, approvals, and explicit instructions to fix a finding still apply. Omitting `--fast` starts a new run with the normal threshold; resuming a PR preserves its recorded mode unless you explicitly request a different one. Fast mode saves the work of chasing lower-priority findings and keeps the same merge-ready finish line. It never merges the PR.
+Ship replies to unfixed P3 threads and resolves bot threads. Human threads stay open unless the author agrees to close them. Explicit fix requests and repository requirements for checks, approvals and thread resolution still apply.
 
 Next: [Steer with principle names](./05-principles.md).
