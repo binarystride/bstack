@@ -37,7 +37,7 @@ repro the duplicate write first. if there's a cheap test path, write the failing
 ## Check the change before you push
 
 ```text
-/review -- --full
+/review
 ```
 
 No target needed. It reviews the current diff with passes that never saw your reasoning, then verifies each candidate finding before showing it to you.

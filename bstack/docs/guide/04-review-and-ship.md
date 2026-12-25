@@ -34,20 +34,13 @@ If your project already has one, a Playwright suite, an e2e runner, a demo recor
 /review
 ```
 
-The session that wrote the code cannot review it. It still holds the plan, so it reads the diff as what it meant instead of what it says. [`/review`](../../skills/review/SKILL.md) fixes that by splitting the job across passes that never saw your reasoning: independent finder angles look for problems, and separate verifier passes decide whether each candidate is real before it reaches you.
+[`/review`](../../skills/review/SKILL.md) checks the change against repository rules and tests, reads the changed code and traces the impact on callers and downstream outputs. It follows `REVIEW.md` at the root and `AGENTS.md` from the root down to each changed file. A separate fresh reviewer checks each distinct candidate against the evidence before you see a finding.
 
-Flags shape the pass, and they're worth knowing:
+For a small change or a tighter budget, use `/review --quick`. It spends less on finding defects and keeps the same independent verification.
 
-```text
-/review -- --full --high
-```
-
-- `--full` runs every angle. Without it you get the three correctness angles plus conventions, and lose surfaces, cleanup, altitude, and tests.
 - `--low`, `--med`, `--high` set the depth tier, which picks the model and reasoning effort every pass runs at. `--low` is the default. All tiers use Sol 6.1 in Codex and Opus 5.5 in Claude Code, at medium, high, and xhigh effort respectively.
 - `--fix` alternates reviewing and fixing until nothing above P3 remains.
 - `--base <ref>` sets what the diff is taken against.
-
-Shorten the review by asking. The skill won't drop an angle on its own judgment, because "this looked trivial" is exactly how a one-line change to code that moves money gets missed.
 
 ## Open the PR
 
@@ -71,7 +64,7 @@ Before final verification and self-review, Ship makes one pass over the task's c
 /ship --fast add an empty state to the saved searches list using the existing empty-state component. verify the empty and populated states in the running app.
 ```
 
-[`/ship --fast`](../../skills/ship/SKILL.md#fast-mode) keeps the full shipping workflow, including self-review, the review bot, CI, and the finish condition. P0 and P1 findings still block. P2 and P3 findings are recorded as deferred, without fixes, extra investigations, follow-up tickets, or another review round solely for those findings. A completed bot verdict with only P2/P3 satisfies the review gate; a pending bot run does not.
+[`/ship --fast`](../../skills/ship/SKILL.md#fast-mode) uses Quick self-review and keeps the shipping workflow, including self-review, the review bot, CI, and the finish condition. P0 and P1 findings still block. P2 and P3 findings are recorded as deferred, without fixes, extra investigations, follow-up tickets, or another review round solely for those findings. A completed bot verdict with only P2/P3 satisfies the review gate; a pending bot run does not.
 
 The PR and final reply name fast mode and disclose deferred findings. Repository-required checks, approvals, and explicit instructions to fix a finding still apply. Omitting `--fast` starts a new run with the normal threshold; resuming a PR preserves its recorded mode unless you explicitly request a different one. Fast mode saves the work of chasing lower-priority findings and keeps the same merge-ready finish line. It never merges the PR.
 

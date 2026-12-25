@@ -12,17 +12,21 @@ Use these sections, in this order. Leave out a section that would be empty, exce
 
    **Existing surface or UI fix.** Use the same fixture, width and theme on base and head. Keep the primary desktop row visible. For layout or responsive changes, also show the affected mobile row. Lead with the affected viewport or theme for a mobile-only or dark-mode fix. Group secondary rows in labelled `<details>` blocks with the same columns.
 
+   ```markdown
    | Condition and viewport | Before | After |
    | --- | --- | --- |
    | Empty results, “No matches”, 390 px, light | ![Base clips “No matches”](./empty-mobile-before.png) | ![Head shows “No matches” in full](./empty-mobile-after.png) |
+   ```
 
    If the base renders an error, show it in Before. If it cannot be captured, put the reason in that cell and record the verification gap in Evidence.
 
    **Brand-new surface.** Say why there is no Before capture, then show the PR head at both widths. Keep primary states visible and group secondary variants in labelled `<details>` blocks.
 
+   ```markdown
    | Condition and English copy | Desktop | Mobile |
    | --- | --- | --- |
    | Empty results: “No matches” | ![Empty results on desktop](./empty-desktop.png) | ![Empty results on mobile](./empty-mobile.png) |
+   ```
 
 6. **Needs your decision.** For each item: the question, the default this PR implements, and what changes if the human picks otherwise.
 7. **Decisions made.** Each choice, the options rejected, and the evidence. Put decisions that are hard to reverse first. Record explicit defensive choices separately from observed facts, the simpler alternative and any redesign prompted by review.
