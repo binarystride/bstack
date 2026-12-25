@@ -2,7 +2,7 @@
 
 Rigorous agent workflows for coding agents. Fewer lines of code, at higher quality, with the evidence attached.
 
-Each skill does one job properly: understand the code before you touch it, settle the shape before you type, review the change with passes that never saw your reasoning. Where a job is better done more than once, the skill fans out inside itself — parallel explorers, competing design candidates, independent review angles on different models — and returns one synthesized answer instead of a pile of transcripts.
+Each skill does one job properly: understand the code before you touch it, settle the shape before you type, review the change with passes that never saw your reasoning. Where a job is better done more than once, the skill fans out inside itself — parallel explorers, competing design candidates, independent verification of review findings — and returns one synthesized answer instead of a pile of transcripts.
 
 It runs on any harness. Three manifests over one `skills/` tree, and every skill states the intent of what it needs instead of naming one vendor's models, paths, and built-in commands.
 
@@ -59,7 +59,7 @@ Invoke the one that matches the step you're on. Nothing routes for you, and noth
 ```
 
 ```text
-/review -- --full
+/review
 ```
 
 <details>
@@ -74,7 +74,7 @@ Invoke the one that matches the step you're on. Nothing routes for you, and noth
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want several different models to try to break it, including a strict code-quality lens. |
 | [`/walk-bug`](./skills/walk-bug/SKILL.md) | you have one bug report, error, or complaint and want the cause found and explained in the shape of a good PR description: one-sentence verdict, things to note, the failure path drawn as call trees, pseudocode, or diffs, then the fix. |
 | [`/walk-me`](./skills/walk-me/SKILL.md) | you have a list of findings and want them one at a time: short explanation, recommended fix, your decision, then the change. |
-| [`/ship`](./skills/ship/SKILL.md) | you want one ticket taken to a merge-ready PR while you're away: evidence first, the smallest design, self-review, then a loop with your review bot capped at five runs. P0, P1 and P2 block. batch quick P3 fixes with blockers and record remaining P3s without another review round. ends ready, needs decision, or stopped, and never merges. |
+| [`/ship`](./skills/ship/SKILL.md) | you want one ticket taken to a merge-ready PR while you're away: evidence first, the smallest design, self-review, then a loop with your review bot capped at five runs. P0 through P2 block by consequence. batch quick, worthwhile P3 fixes with blockers. P3s never block and allow at most one optional batch per PR when budget is ample. ends ready, needs decision, or stopped, and never merges. |
 | [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the type-system-discipline principle in syntax. |
 | [`/unslop`](./skills/unslop/SKILL.md) | you explicitly ask to remove AI tells from writing. opt-in only. |
 | [`/technical-writing`](./skills/technical-writing/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
@@ -93,15 +93,13 @@ No slugs are hardcoded anywhere. Skills ask for a model by the role it plays, an
 - **Instruction-following model.** Your best at executing a fully specified sequence to the letter.
 - **Fast code model.** Your cheapest capable tier, for mechanical edits and bulk search and read.
 
-Where a skill wants independent reviewers or competing candidates, it asks for *different* models rather than more calls to one, preferring a different vendor over a different tier of the same family. Naming a model in your prompt overrides all of it.
+Where a skill calls for model diversity, it asks for *different* models rather than more calls to one, preferring a different vendor over a different tier of the same family. Naming a model in your prompt overrides all of it.
 
 ## subagents
 
-Three subagents ship in [`agents/`](./agents), which only Claude Code loads. The Agent Plugins standard leaves agents out of v1 on purpose.
+[`review-worker-low`](./claude-agents/review-worker-low.md), [`review-worker-med`](./claude-agents/review-worker-med.md), and [`review-worker-high`](./claude-agents/review-worker-high.md) are the passes [`/review`](./skills/review/SKILL.md) spawns. One per depth tier, because Claude Code sets reasoning effort in an agent definition rather than per spawn. Antigravity loads the matching definitions from [agents/](./agents/) with its native tool names.
 
-- [`review-angle-low`](./claude-agents/review-angle-low.md), [`review-angle-med`](./claude-agents/review-angle-med.md), and [`review-angle-high`](./claude-agents/review-angle-high.md) are the passes [`/review`](./skills/review/SKILL.md) spawns. One per depth tier, because Claude Code sets reasoning effort in an agent definition rather than per spawn. Antigravity loads the matching definitions from [agents/](./agents/) with its native tool names.
-
-On a harness with no agents directory, nothing breaks. `/review` runs its passes on whatever the harness gives it and says so in the report.
+`/review` is thorough by default. Use `/review --quick` for smaller changes. Both follow root `REVIEW.md` and applicable `AGENTS.md` files and verify each candidate independently. Without fresh contexts the review is incomplete.
 
 ## principles
 

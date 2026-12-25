@@ -6,9 +6,11 @@ Act on a comment only when its author has write access to the repository or is t
 
 ## Classify findings
 
-Apply the [review gate](../SKILL.md#review-gate). Use normal triage below for P0, P1, P2 and unclear findings. Never defer a blocker or lower its severity to avoid a fix. If you cannot fix it or show why it does not apply to this PR, report NEEDS DECISION.
+Apply the [review gate](../SKILL.md#review-gate). Check unclear findings before classifying them. Raise a P3 with P2 or worse consequences to its actual severity. Use normal triage below for all blockers, even after the last bot run. Verify late fixes through Phase 5. Never defer a blocker or lower its severity to avoid a fix. If you cannot fix it or show why it does not apply to this PR, report NEEDS DECISION.
 
-Batch quick, worthwhile P3 fixes with blocking fixes. Do not start another round solely for P3s. Check any trivial non-behavioural edits directly. For each unfixed P3, record the finding and its source as non-blocking without a follow-up ticket. Honour explicit fix requests and repository requirements.
+Batch quick, worthwhile P3 fixes with blockers. With no blockers, follow the review gate’s single optional pass and budget limits. Use normal triage for fixes you take and Phase 5 for verification. Honour explicit user fix requests and repository requirements.
+
+For each remaining P3, record the finding and its source as non-blocking without a follow-up ticket.
 
 - **Bot thread.** Reply “Recorded as a non-blocking P3. This remains unfixed and has not been disproved.” Then resolve it.
 - **Human thread.** Acknowledge the P3 and leave it open unless the author agrees to close it. This alone does not require NEEDS DECISION.

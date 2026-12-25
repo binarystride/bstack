@@ -13,13 +13,15 @@ Read the repository's agent instructions first (`AGENTS.md`, `CLAUDE.md` and the
 
 ## Review gate
 
-Apply the same rule to self-review, bot and human findings, including outstanding findings on resume. Use the [review severity definitions](../review/SKILL.md) to classify unclear findings and correct labels that contradict the consequence. Never downgrade a finding to pass the gate.
+Apply the same rule to self-review, bot and human findings, including outstanding findings on resume. Use the [review severity definitions](../review/SKILL.md) to classify unclear findings and correct labels that contradict the consequence. If a bot or reviewer labels a P2 or worse as P3, raise it to its actual severity and handle it as a blocker. Never downgrade a finding to pass the gate.
 
 - **P0, P1 and P2 always block.** [Triage](references/triage.md) each one. Fix it or show evidence that the claim does not apply to this change. A ticket or a closed thread alone cannot clear a blocker.
-- **P3 alone never starts another review round.** Batch worthwhile quick P3 fixes with blocking fixes. Record remaining P3s as non-blocking in the PR review record. For trivial P3 edits to comments, docs, names or formatting that preserve behaviour, check the edit directly and record the commit without repeating the full self-review or triggering the bot.
+- **P3s do not block READY.** Always batch quick, worthwhile P3 fixes with blocker fixes. Once no blockers remain, you may take **one optional P3-only pass per PR** for small, low-risk fixes clearly worth making, including behavioural fixes. Skip it unless the applicable self-review and bot budgets comfortably allow verification and room for blockers.
+- Count one voluntary batch of edits, even trivial ones, across Phases 5 and 7. Record it when you start and carry it forward on resume. If the record and history cannot establish that the pass is unused, skip it. Verification never grants another batch.
+- After that pass or when budget is tight, stop taking P3-only work. Record remaining P3s as non-blocking and handle their [threads](references/triage.md).
 - A completed review with no unresolved blockers is clean, even with P3s. Pending or timed-out reviews are never clean. Count only blockers toward repeat-finding and redesign limits.
 
-Explicit instructions to fix a specific P3 and repository requirements for checks, approvals and thread resolution take precedence.
+Explicit user instructions to fix a specific P3 and repository requirements for checks, approvals and thread resolution take precedence.
 
 ## Rules for the whole run
 
@@ -145,9 +147,9 @@ When the PR creates or changes UI, use the project's supported browser workflow 
 
 ## Phase 5: Self-review
 
-Run `/review` as separate reporting passes so Ship controls fixes under the [review gate](#review-gate). A P3-only Low pass can advance to Med. A P3-only Med pass meets readiness.
+Run `/review` as separate reporting passes so Ship controls fixes under the [review gate](#review-gate). A P3-only Low pass can advance to Med. A P3-only Med pass meets readiness for the reviewed behaviour. Any behavioural P3 fix needs normal Phase 5 and Phase 7 verification within the existing budgets.
 
-Choose the review mode separately from the effort tier. Use `--quick` by default. Use `--deep` instead when the change affects money (payments, refunds, prices, orders), authentication or permissions, or stored data shapes, or when it spans several modules. Do not use `--ultra`: the review bot is the second review. An explicit user-selected mode or tier takes precedence.
+Use thorough `/review` for meaningful, multi-file or risky changes, including money, authentication, permissions, stored data shapes and cross-module changes. Use `/review --quick` for small routine changes. An explicit user choice of review mode or effort takes precedence. Both modes require independent verification of candidates. An incomplete review cannot satisfy the gate.
 
 Choose the tier by what the next review needs to establish:
 
@@ -160,7 +162,7 @@ Run each review pass separately so Ship can select the next tier. Allow at most 
 
 Record the base, reviewed commit, scope, mode, tier and findings after each pass. Reuse a clean Med review while its scope is unchanged. After behavioural or blocking fixes, review the fix commits, affected callers and prior findings; retain the earlier coverage of unchanged code. The final review record must cover the complete PR change, but it does not require reviewing unchanged portions again.
 
-Brief every review with the ticket and a plain statement of what the change does. Never include the PR description, your reasoning, the decisions you made, or what you already checked. For trivial P3-only edits, use the direct check in the review gate.
+Brief every review with the ticket and a plain statement of what the change does. Never include the PR description, your reasoning, the decisions you made, or what you already checked. For trivial P3 edits to comments, docs, names or formatting that preserve behaviour, check the edit directly and record the commit. These edits alone need no repeat self-review or bot run.
 
 When successive passes find blockers in the same flow, [rethink the premise](references/triage.md#step-back-and-rethink-the-premise) before another patch or a budget exit.
 
@@ -176,20 +178,20 @@ For a UI PR, publish the [visual verification](#visual-verification) captures un
 
 ## Phase 7: Review loop
 
-Find the repository's review bot in its agent instructions, CI workflow files or recent PRs: how to trigger a run, and how to tell that the verdict for a commit is final. Without a bot, check CI and triage human feedback before Exit. Apply Phase 5 to any required fixes.
+Find the repository's review bot in its agent instructions, CI workflow files or recent PRs: how to trigger a run, and how to tell that the verdict for a commit is final. Without a bot, check CI and triage human feedback before Exit. Apply Phase 5 to any fixes, including an optional batch allowed by the review gate.
 
-**Budget.** At most five bot runs per PR. Count every run on the PR from its history, whoever or whatever started it, so a resumed run knows what has been spent. After the fifth, self-review alone decides.
+**Budget.** At most five bot runs per PR. Count every run on the PR from its history, whoever or whatever started it, so a resumed run knows what has been spent. After the fifth, keep triaging feedback, including on resume. Fix and verify blockers through Phase 5 even if first reported as P3. Never trigger a sixth run.
 
 Each round:
 
-1. Trigger the bot. Edit the PR description only before a trigger or after a verdict, never while a run is in progress; some bots rewrite it when they finish.
+1. If the budget is spent, skip to step 3. Otherwise trigger the bot. Edit the PR description only before a trigger or after a verdict, never while a run is in progress; some bots rewrite it when they finish.
 2. Wait for the verdict on the current head commit, for no longer than the bot's own job timeout (45 minutes when you cannot find it). Run the wait as a background command where the harness supports it, so it wakes you. A run that ends with no verdict still counts against the budget.
 3. Read the CI checks.
 4. [Triage](references/triage.md) every new bot and human thread or comment. If two rounds find blockers in the same flow, run the Phase 5 premise rethink before fixing.
-5. Check fixes under Phase 5 and push them together. Update the PR description even when no push is needed. If a fix changed rendered UI or copy, repeat visual verification for the affected states and replace their images and captions in `## Screenshots` before the next trigger. Keep valid images for unaffected states and remove obsolete rows.
-6. Never trigger another run solely for P3s. After fixes, trigger another run only if the push changed behaviour. A push that changed only comments, docs, names or formatting does not need one.
+5. Choose fixes under the [review gate](#review-gate). Reproduce reported failures, verify fixes locally under Phase 5 and push them together. Update the PR description even when no push is needed. If a fix changed rendered UI or copy, repeat visual verification for the affected states and replace their images and captions in `## Screenshots` before the next trigger. Keep valid images for unaffected states and remove obsolete rows.
+6. If a push changed behaviour, including an optional P3 fix, rerun the bot while budget remains. Reuse a completed verdict only if it covers all behavioural changes. New P3s never renew the optional pass.
 
-The loop ends when any of these conditions holds:
+After triage and verification, the loop ends when any of these conditions holds:
 
 - A completed verdict covers the head or all changes except later non-behavioural edits, and no blockers remain. A P3-only verdict qualifies.
 - The budget is spent and self-review of the head commit is clean. Record missing verdicts as such.
@@ -203,7 +205,7 @@ Check the record, not your memory:
 - The branch is up to date with the base branch, with no conflicts.
 - CI is green on the head commit.
 - The Phase 5 review record covers the current change, including later fixes. Require a clean Med review (or the user’s selected tier) except where the review gate permits a direct check.
-- No P0, P1 or P2 remains unresolved. Follow [triage](references/triage.md) for threads. Open human P3 threads alone allow READY unless the repository requires resolution. List other unresolved human disagreements under "Needs your decision". Check required approvals separately.
+- No P0, P1 or P2 remains unresolved. Confirm any explicitly requested fixes and record remaining P3s as non-blocking. Proceed to READY when all other conditions pass. Follow [triage](references/triage.md) for threads. Open human P3 threads alone allow READY unless the repository requires resolution. List other unresolved human disagreements under "Needs your decision". Check required approvals separately.
 - The last bot verdict covers the head commit's changes, or the loop ended by one of its other rules. A merge from the base branch that needed no conflict resolution in this PR's files does not need a new run.
 - The finish condition passes, and the PR description shows the results.
 - The PR description matches the head commit. For UI PRs, check the published `## Screenshots` against the final diff: each existing surface has matching base/head pairs, and each brand-new surface explains the absent baseline and shows desktop/mobile captures. Verify every changed condition and English string at the required widths and appearances after the last fix or bot edit. Repair missing, stale or broken images before READY.
